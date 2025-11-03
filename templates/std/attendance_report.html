@@ -23,8 +23,13 @@
     padding: 6px !important;
     vertical-align: middle !important;
 } 
+@media print {
+    button, .btn {
+        display: none;
+    }
 @page {
     size: A4 landscape;
+}
 }
 
 </style>
