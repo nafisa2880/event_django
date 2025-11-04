@@ -110,15 +110,52 @@ def save_from_list(request):
 
 
 def event_schedule(request):
+    
+    offset = int(request.GET.get("offset", 0))
+    limit = int(request.GET.get("limit", 20))
     selected_event_id = None
     schedule_date = None
+    
+    events = Events.objects.all().order_by("name")
+    selected_event_id = request.GET.get("event", "").strip()
+        
+    print("DEBUG --- events:>>>>>>>>", selected_event_id)  
+    ############################################################
+    cursor = connection.cursor()
+    base_sql = """
+        SELECT 
+        event_id, status
+        FROM event__schedules
+        WHERE event_id  =  %s
+    """
+    params = [selected_event_id]
+    # params = []
+    # event_id, date as event_date, status
+    # ✅ Add order and pagination
+    base_sql += " ORDER BY date ASC OFFSET %s ROWS FETCH NEXT %s ROWS ONLY"
+    params.extend([offset, limit])
 
+    # ✅ Execute query
+    cursor.execute(base_sql, params)
+
+    event_schedule_list = dictfetchall(cursor) 
+    ############################################################
+    return render(request, "std/event_schedule.html", {
+        "event": selected_event_id,  
+        "events": events,
+        "event_schedule_list": event_schedule_list,
+    })
+    
+def save_event_schedule(request):
+    
+    selected_event_id = None
+    schedule_date = None
+    
     if request.method == "POST":
         selected_event_id = request.POST.get("event", "").strip()
         schedule_date = request.POST.get('date')
 
         print("DEBUG --- events:", selected_event_id)
-
         try:
             # Check for duplicates
             exists = EventSchedules.objects.filter(
@@ -141,10 +178,34 @@ def event_schedule(request):
         except Exception as e:
             return JsonResponse({"status": "error", "message": str(e)})
 
+        schedule_date = None
+        
     
+    print("DEBUG --- events:>>>>>>>>", selected_event_id)  
+    ############################################################
+    cursor = connection.cursor()
+    base_sql = """
+        SELECT 
+        event_id, status
+        FROM event__schedules
+        WHERE event_id  =  %s
+    """
+    params = [selected_event_id]
+    # params = []
+    # event_id, date as event_date, status
+    # ✅ Add order and pagination
+    base_sql += " ORDER BY date ASC OFFSET %s ROWS FETCH NEXT %s ROWS ONLY"
+    params.extend([offset, limit])
+
+    # ✅ Execute query
+    cursor.execute(base_sql, params)
+
+    event_schedule_list = dictfetchall(cursor) 
+    ############################################################
     return render(request, "std/event_schedule.html", {
         "event": selected_event_id,
         "date": schedule_date,
+        "event_schedule_list": event_schedule_list,
     })
 
 def tag_participant_to_event_show(request):
@@ -1140,24 +1201,24 @@ def attendance_report(request):
         'error_message': None,
     }
 
-    if not event_id or not date_str:
-         context['error_message'] = "Please select both event and date."
-    else:
+    # if not event_id or not date_str:
+    #      context['error_message'] = "Please select both event and date."
+    # else:
 
-     try:
+    try:
         selected_date = datetime.strptime(date_str, '%Y-%m-%d').date()
         context['selected_date'] = selected_date
-     except ValueError:
+    except ValueError:
         context['error_message'] = "Invalid date format."
-     else:  
+    else:  
 
-      event = get_object_or_404(Events, id=int(event_id))
+     event = get_object_or_404(Events, id=int(event_id))
     context['event_name'] = event.name
 
     # Important: select_related to fetch user + branch efficiently
     attendance_list = Attendences.objects.filter(
         event_id=event.id, date=selected_date
-    ).select_related('reg_no', 'reg_no__branch')
+    ).select_related('reg_no')
     if not attendance_list.exists():
         context['error_message'] = "No attendance records found for this date."
 
