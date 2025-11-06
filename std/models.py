@@ -187,7 +187,7 @@ class DjangoSession(models.Model):
 
 class EventSchedules(models.Model):
     id = models.BigAutoField(primary_key=True)
-    event = models.ForeignKey('Events', models.DO_NOTHING)
+    event = models.ForeignKey('Events', models.DO_NOTHING, default=1 )
     date = models.DateField()
     status = models.CharField(max_length=255)
     added_at = models.DateTimeField()

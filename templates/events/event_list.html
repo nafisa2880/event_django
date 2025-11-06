@@ -26,7 +26,7 @@
                 <td>{% if e.status == 1 %} Active {% else %} Inactive {% endif %}</td>
                 <td>
                     <a href="javascript:void(0);" class="btn btn-warning btn-sm"
-                       onclick="openEditModal({{ e.id }}, '{{ e.name }}', {{ e.all }}, {{ e.status }})">Edit</a>
+                       onclick="openEditModal({{ e.id }} , '{{ e.name }}', {{ e.all }}, {{ e.status }})">Edit</a>
                     <a href="javascript:void(0);" class="btn btn-danger btn-sm"
                        onclick="deleteEvent({{ e.id }})">Delete</a>
                 </td>
