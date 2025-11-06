@@ -20,11 +20,21 @@
                         
                         <label for="event">Select Event:</label>
                         <!-- <select id="eventSelect" name="event" class="form-control" onchange="this.form.submit()"> -->
-                        <select id="event" name="event" class="form-control">
-                            <!-- {% for e in events %}
+                        {% comment %} <select id="event" name="event" class="form-control">
+                            {% for e in events %}
                                 <option value="{{ e.id }}">{{ e.name }}</option>
-                            {% endfor %} -->
+                            {% endfor %} 
+                        </select> {% endcomment %}
+
+                        <select id="event" name="event" class="form-control" onchange="this.form.submit()">
+                            {% for e in events %}
+                                <option value="{{ e.id }}" {% if selected_event_id|default:'' == e.id|stringformat:'s' %}selected{% endif %}>
+                                    {{ e.name }}
+                                </option>
+                            {% endfor %}
                         </select>
+
+
 
                         <br>
                         
@@ -45,37 +55,69 @@
                     <form style="display:none;">{% csrf_token %}</form>
                 </div>
 
-                <center>
-                    <div id="staffCard" style="border:1px solid #ccc; padding:10px; width:600px;">
-                        <!-- <img id="photo" src="/media/none.jpg" width="120" style="display:block; margin:auto;"> -->
-                        <!-- <img id="photo" src="" width="120" style="display:block; margin:auto;"> -->
-                        <img id="cardPhoto" src="" alt="Staff Image" class="img-thumbnail" style="max-width:200px;">
-                        <br>
-                        <h3 id="cardName">---</h3>
-                        <!-- <p><strong>Reg No.:</strong> <span id="cardRegNo">---</span></p>
-                        <p><strong>Reg No.:</strong> <font size="10"><span id="cardRegNo1">---</span></font></p> -->
-                        <p><strong>Reg No.:</strong> <span id="cardRegNo2" style="font-size:25px;">---</span></p>
-                        <!-- <p><strong>ID:</strong> <span id="cardId">---</span></p> -->
-                        <p><strong>Mobile:</strong> <span id="cardPhone" style="font-size:25px;">---</span></p>
-                        <p><strong>Status:</strong> <span id="cardQtStatus" style="font-size:25px;">---</span></p>
-                        <p><strong>Branch:</strong> <span id="cardBranch" style="font-size:25px;">---</span></p>
-                        <p><strong></strong> <span id="cardMsg" style="font-size:25px;">---</span></p>                        
-                    </div>
-                </center>
                 
             </div>
-
-            
-            
         </div>
     </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="staffTable">                    
+                    <thead class="table-dark">
+                        <tr>
+                            <th>SL</th>
+                            <th>Event</th>
+                            <th>Status</th>
+                            {% comment %} <th>Date</th> {% endcomment %}
+                            <th>Action</th>                     
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in event_schedule_list %}
+                        <tr> 
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ f.event_name }}</td>
+                            {% comment %} <td>{{ f.event_id }}</td> {% endcomment %}
+                            {% comment %} <td>+{{ f.status }}</td>        {% endcomment %}
+                            <td>
+                                {% if f.status == "1" %}
+                                    Active
+                                {% else %}
+                                    Inactive
+                                {% endif %}
+                            </td>
+
+
+                            <td>
+                                <button type="button" class="btn btn-sm btn-success">Add</button>
+                            </td>
+                        </tr>
+                        {% endfor %} 
+                    </tbody>
+                </table>
+            </div>
+
+
 
     <!-- Include jQuery (needed for AJAX) -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
     <script src="{% static 'js/save_csrftoken.js' %}"></script>
-    <script src="{% static 'js/events/load_events.js' %}"></script>
+    {% comment %} <script src="{% static 'js/events/load_events.js' %}"></script> {% endcomment %}
     <script src="{% static 'js/save_event_schedule.js' %}"></script>
+<script>
+document.getElementById('eventSelect').addEventListener('change', function() {
+    const eventId = this.value;
+    const params = new URLSearchParams(window.location.search);
+    if (eventId) {
+        params.set('event', eventId);
+    } else {
+        params.delete('event');
+    }
+    window.location.search = params.toString();
+});
+</script>
+ 
 
 
 </body>

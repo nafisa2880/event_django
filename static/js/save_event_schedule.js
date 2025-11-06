@@ -9,7 +9,7 @@ $(document).ready(function(){
         console.log(schedule_date);
 
         $.ajax({
-            url: '/event-schedule/',
+            url: '/save-event-schedule/',
             method: 'POST',
             headers: { "X-CSRFToken": csrftoken },  // ✅ this is critical
             data: {

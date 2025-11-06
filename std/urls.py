@@ -24,6 +24,7 @@ urlpatterns = [
 
     # tag participant to event
     path("event-schedule/", views.event_schedule, name="event_schedule"),
+    path("save-event-schedule/", views.save_event_schedule, name="save_event_schedule"),
     path("tag-participant-to-event-show/",views.tag_participant_to_event_show, name="tag_participant_to_event_show"),
     path("tag-participant-to-event-show-left/",views.tag_participant_to_event_show_left, name="tag_participant_to_event_show_left"),
     path("tag-participant-to-event-show-right/",views.tag_participant_to_event_show_right, name="tag_participant_to_event_show_right"),
