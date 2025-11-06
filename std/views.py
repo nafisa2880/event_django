@@ -112,27 +112,38 @@ def save_from_list(request):
 def event_schedule(request):
     
     offset = int(request.GET.get("offset", 0))
-    limit = int(request.GET.get("limit", 20))
+    limit = int(request.GET.get("limit", 100))
     selected_event_id = None
-    schedule_date = None
-    
-    events = Events.objects.all().order_by("name")
+    # schedule_date = None
     selected_event_id = request.GET.get("event", "").strip()
+    events = Events.objects.all().order_by("name")
+    
         
     print("DEBUG --- events:>>>>>>>>", selected_event_id)  
     ############################################################
     cursor = connection.cursor()
+    # base_sql = """
+    #     SELECT 
+    #     event_id, status
+    #     FROM event__schedules
+        
+    # """
     base_sql = """
-        SELECT 
-        event_id, status
-        FROM event__schedules
-        WHERE event_id  =  %s
+    SELECT s.event_id, e.name AS event_name, s.status
+    FROM event__schedules s
+    JOIN events e ON s.event_id = e.id
     """
-    params = [selected_event_id]
-    # params = []
+    # params = [selected_event_id]
+    params = []
+    if selected_event_id:
+     base_sql += " WHERE s.event_id = %s"
+     params.append(selected_event_id)
     # event_id, date as event_date, status
     # ✅ Add order and pagination
-    base_sql += " ORDER BY date ASC OFFSET %s ROWS FETCH NEXT %s ROWS ONLY"
+    # base_sql += " ORDER BY date ASC OFFSET %s ROWS FETCH NEXT %s ROWS ONLY"
+    # params.extend([offset, limit])
+    
+    base_sql += " ORDER BY s.event_id ASC OFFSET %s ROWS FETCH NEXT %s ROWS ONLY"
     params.extend([offset, limit])
 
     # ✅ Execute query
@@ -141,10 +152,12 @@ def event_schedule(request):
     event_schedule_list = dictfetchall(cursor) 
     ############################################################
     return render(request, "std/event_schedule.html", {
-        "event": selected_event_id,  
+        # "event": selected_event_id,
+        "selected_event_id": selected_event_id,  
         "events": events,
         "event_schedule_list": event_schedule_list,
     })
+
     
 def save_event_schedule(request):
     

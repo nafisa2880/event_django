@@ -20,11 +20,21 @@
                         
                         <label for="event">Select Event:</label>
                         <!-- <select id="eventSelect" name="event" class="form-control" onchange="this.form.submit()"> -->
-                        <select id="event" name="event" class="form-control">
+                        {% comment %} <select id="event" name="event" class="form-control">
                             {% for e in events %}
                                 <option value="{{ e.id }}">{{ e.name }}</option>
                             {% endfor %} 
+                        </select> {% endcomment %}
+
+                        <select id="event" name="event" class="form-control" onchange="this.form.submit()">
+                            {% for e in events %}
+                                <option value="{{ e.id }}" {% if selected_event_id|default:'' == e.id|stringformat:'s' %}selected{% endif %}>
+                                    {{ e.name }}
+                                </option>
+                            {% endfor %}
                         </select>
+
+
 
                         <br>
                         
@@ -56,17 +66,27 @@
                         <tr>
                             <th>SL</th>
                             <th>Event</th>
-                            <th>Date</th>
+                            <th>Status</th>
+                            {% comment %} <th>Date</th> {% endcomment %}
                             <th>Action</th>                     
 
                         </tr>
                     </thead>
                     <tbody>
                         {% for f in event_schedule_list %}
-                        <tr 
+                        <tr> 
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ f.event_name }}</td>
+                            {% comment %} <td>{{ f.event_id }}</td> {% endcomment %}
+                            {% comment %} <td>+{{ f.status }}</td>        {% endcomment %}
+                            <td>
+                                {% if f.status == "1" %}
+                                    Active
+                                {% else %}
+                                    Inactive
+                                {% endif %}
+                            </td>
 
-                            <td>{{ f.event_id }}</td>
-                            <td>+{{ f.status }}</td>       
 
                             <td>
                                 <button type="button" class="btn btn-sm btn-success">Add</button>
@@ -85,6 +105,19 @@
     <script src="{% static 'js/save_csrftoken.js' %}"></script>
     {% comment %} <script src="{% static 'js/events/load_events.js' %}"></script> {% endcomment %}
     <script src="{% static 'js/save_event_schedule.js' %}"></script>
+<script>
+document.getElementById('eventSelect').addEventListener('change', function() {
+    const eventId = this.value;
+    const params = new URLSearchParams(window.location.search);
+    if (eventId) {
+        params.set('event', eventId);
+    } else {
+        params.delete('event');
+    }
+    window.location.search = params.toString();
+});
+</script>
+ 
 
 
 </body>
